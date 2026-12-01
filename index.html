@@ -1,3 +1,171 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f2f4f9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="词光"><meta name="description" content="随身学习 7,298 个雅思词汇，练习拼写与听力，按记忆进度复习。"><title>词光 · 随身词册</title><link rel="apple-touch-icon" href="./icon-512.png"><link rel="icon" href="./favicon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="preload" href="./atlas/index.json" as="fetch" crossorigin="anonymous">  <script type="module" crossorigin src="./assets/index-CEooY62U.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BHuBgUL1.css">
-</head><body><div id="root"></div></body></html>
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111319">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="词光">
+<meta name="description" content="随身学习 7,298 个雅思词汇，练习拼写与听力，按记忆进度复习。">
+<title>词光 · 随身词册</title>
+<link rel="apple-touch-icon" href="./icon-512.png">
+<link rel="icon" href="./favicon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>html,body{background:#111319;color:#f4f5fa;margin:0;min-height:100%;color-scheme:dark}</style>
+<script>
+window.__WA_REV = "main";
+window.__WA_BASES = [
+  "https://testingcf.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
+  "https://fastly.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
+  "https://cdn.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
+  new URL("./", location.href).href.replace(/\/$/, "")
+];
+window.__WA_BASE = window.__WA_BASES[0];
+(function(){
+  var KEY="word-atlas:settings", FLAG="word-atlas:dark-default-v2", theme="dark";
+  try{
+    var raw=localStorage.getItem(KEY);
+    var s=raw?JSON.parse(raw):{};
+    if(!localStorage.getItem(FLAG)){
+      if(!s||typeof s!=="object") s={};
+      if(!s.theme||s.theme==="system") s.theme="dark";
+      localStorage.setItem(KEY, JSON.stringify(s));
+      localStorage.setItem(FLAG,"1");
+    }
+    if(s&&s.theme==="light") theme="light";
+    else if(s&&s.theme==="system") theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+  }catch(e){}
+  document.documentElement.setAttribute("data-theme", theme);
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", theme==="dark"?"#111319":"#f2f4f9");
+  if(theme==="light"){
+    document.documentElement.style.colorScheme="light";
+    document.documentElement.style.background="#f2f4f9";
+  }
+})();
+window.__waUrl=function(path){
+  var b=(window.__WA_BASE||".").replace(/\/$/,"");
+  return b+"/"+String(path).replace(/^\//,"");
+};
+window.__waFetch=function(path, opts){
+  var bases=window.__WA_BASES||[window.__WA_BASE||"."];
+  var i=0;
+  var go=function(){
+    if(i>=bases.length) return Promise.reject(new Error("asset fetch failed: "+path));
+    var base=bases[i++].replace(/\/$/,"");
+    var url=base+"/"+String(path).replace(/^\//,"");
+    return fetch(url, opts).then(function(r){
+      if(r.ok){ window.__WA_BASE=base; return r; }
+      return go();
+    }).catch(function(){ return go(); });
+  };
+  return go();
+};
+(function(){
+  var Native=window.AudioContext||window.webkitAudioContext;
+  var ctxs=[];
+  if(Native){
+    var wrap=function(C){
+      var F=function(opts){ var c=new C(opts); ctxs.push(c); return c; };
+      F.prototype=C.prototype;
+      try{ Object.defineProperty(F,"name",{value:C.name}); }catch(e){}
+      return F;
+    };
+    window.AudioContext=wrap(window.AudioContext||Native);
+    if(window.webkitAudioContext) window.webkitAudioContext=wrap(Native);
+  }
+  var unlocked=false;
+  window.__waUnlock=function(){
+    ctxs.forEach(function(c){
+      if(c.state==="suspended") c.resume().catch(function(){});
+      try{
+        var buf=c.createBuffer(1,1,c.sampleRate||44100);
+        var src=c.createBufferSource();
+        src.buffer=buf; src.connect(c.destination); src.start(0);
+      }catch(e){}
+    });
+    if(unlocked) return;
+    unlocked=true;
+    try{
+      var a=new Audio("data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAAAYYoUwA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//sQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
+      a.playsInline=true; a.setAttribute("playsinline",""); a.volume=0.01;
+      a.play().catch(function(){});
+    }catch(e){}
+    try{
+      if(window.speechSynthesis){
+        window.speechSynthesis.getVoices();
+        var u=new SpeechSynthesisUtterance(" ");
+        u.volume=0; window.speechSynthesis.speak(u); window.speechSynthesis.cancel();
+      }
+    }catch(e){}
+  };
+  ["pointerdown","touchstart","click","keydown"].forEach(function(ev){
+    window.addEventListener(ev, window.__waUnlock, {capture:true, passive:true});
+  });
+})();
+window.__waHtmlPlay=function(path, opts){
+  opts=opts||{};
+  var a=new Audio();
+  a.playsInline=true; a.setAttribute("playsinline","");
+  a.preload="auto";
+  a.volume=Math.max(0, Math.min(1, opts.volume==null?1:opts.volume));
+  var bases=window.__WA_BASES||["."];
+  var i=0, started=false;
+  var tryNext=function(){
+    if(started||i>=bases.length) return;
+    a.src=bases[i++].replace(/\/$/,"")+"/"+String(path).replace(/^\//,"");
+    var p=a.play();
+    if(p&&p.then) p.then(function(){ started=true; }).catch(tryNext);
+  };
+  if(opts.delay) setTimeout(tryNext, opts.delay*1000); else tryNext();
+  return a;
+};
+window.__waAmbHtml=function(id, volume){
+  if(window.__waAmbEl){
+    try{ window.__waAmbEl.pause(); window.__waAmbEl.removeAttribute("src"); window.__waAmbEl.load(); }catch(e){}
+    window.__waAmbEl=null;
+  }
+  if(!id) return;
+  var el=window.__waHtmlPlay("sfx/amb-"+id+".mp3", {volume: Math.max(0, Math.min(1, volume==null?0.45:volume))*0.9});
+  if(el){ el.loop=true; window.__waAmbEl=el; }
+};
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+const cssPath="assets/index-BHuBgUL1.css";
+const jsPath="assets/index-CEooY62U.js";
+function probe(url, ms){
+  const ctrl=new AbortController();
+  const t=setTimeout(()=>ctrl.abort(), ms);
+  return fetch(url, {mode:"cors", signal:ctrl.signal, cache:"default"}).finally(()=>clearTimeout(t));
+}
+async function pickBase(){
+  const bases=window.__WA_BASES;
+  for (let i=0;i<bases.length;i++){
+    const base=bases[i].replace(/\/$/,"");
+    const isLocal=base===new URL("./", location.href).href.replace(/\/$/,"");
+    try{
+      const r=await probe(base+"/"+cssPath, isLocal?8000:2500);
+      if(r.ok){ window.__WA_BASE=base; return base; }
+    }catch{}
+  }
+  window.__WA_BASE=new URL("./", location.href).href.replace(/\/$/,"");
+  return window.__WA_BASE;
+}
+const base=await pickBase();
+const css=document.createElement("link");
+css.rel="stylesheet"; css.crossOrigin="anonymous"; css.href=base+"/"+cssPath;
+document.head.appendChild(css);
+const pre=document.createElement("link");
+pre.rel="preload"; pre.as="fetch"; pre.crossOrigin="anonymous"; pre.href=base+"/atlas/index.json";
+document.head.appendChild(pre);
+const hero=document.createElement("link");
+hero.rel="preload"; hero.as="image"; hero.href=base+"/brand/hero.webp";
+document.head.appendChild(hero);
+await import(base+"/"+jsPath);
+</script>
+</body>
+</html>
