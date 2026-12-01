@@ -198,6 +198,7 @@ window.__waSpeechAudio=(function(){
       a.volume=0.01;
       a.src="data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
       a.play().catch(function(){});
+      a.volume=1;
     }catch(e){}
     try{ if(window.speechSynthesis){ refreshVoices(); window.speechSynthesis.cancel(); } }catch(e){}
   };
