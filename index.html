@@ -15,8 +15,28 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <style>html,body{background:#111319;color:#f4f5fa;margin:0;min-height:100%;color-scheme:dark}</style>
 <script>
-window.__WA_REV_CDN = "6a980480b40a333ce4f7e43602c970b9778a28c7";
+window.__WA_REV_CDN = "35b45e427ada335c14faa04d3eaf7cad62370a30";
 window.__WA_REV_ART = "cf1a31a7074b4cd4c464bc6a3cc111ef8e868f07";
+window.__WA_PACKS = [
+    {prefix:"atlas/audio/uk/",from:"a",to:"q",rev:"b27c1adaee7b17f83d52e4c24961af4ace7a0ec8"},
+    {prefix:"atlas/audio/uk/",from:"r",to:"z",rev:"b17dfe75c060b2207aad63a45852425d527ac2b6"},
+    {prefix:"atlas/audio/us/",from:"a",to:"q",rev:"4a6a926aa48b39fb4fc3fd7b2a9539c64ac1e70f"},
+    {prefix:"atlas/audio/us/",from:"r",to:"z",rev:"e4360e2e1bca36f36efb56f25a0a8f8d80cf1449"},
+    {prefix:"atlas/audio/ex/",from:"a",to:"c",rev:"b17f82bca6a7567e4d00ec1a426a04c6618c6258"},
+    {prefix:"atlas/audio/ex/",from:"d",to:"h",rev:"6f948d97a7ceaf5de44e51bcd6bd834be687c074"},
+    {prefix:"atlas/audio/ex/",from:"i",to:"o",rev:"cacb9e61dfaf14400b61da00234ec59ca90c1367"},
+    {prefix:"atlas/audio/ex/",from:"p",to:"r",rev:"7ffa916b0543a17fc8ad0bda72780e34c849594d"},
+    {prefix:"atlas/audio/ex/",from:"s",to:"z",rev:"e27d918882868573c02d0ca5949ab78e974a551c"},
+    {prefix:"atlas/audio/ex2/",from:"a",to:"r",rev:"37ae2f03973a8b0aa3b106815f8974f7bc846e54"},
+    {prefix:"atlas/audio/ex2/",from:"s",to:"z",rev:"f0781b8e8f96c2c55eebfaec22622edf40f98012"},
+    {prefix:"atlas/img/",from:"a",to:"c",rev:"dbf2dc5d22514f936d4bb92db235d47d6d3b9b14"},
+    {prefix:"atlas/img/",from:"d",to:"h",rev:"ec6812d00b2e12037fe1eee36be0837edfbcfc68"},
+    {prefix:"atlas/img/",from:"i",to:"o",rev:"e761d70cd6a28864e1323ed5c34f109822e1706d"},
+    {prefix:"atlas/img/",from:"p",to:"r",rev:"61706cd20b37023bb3ff5ad2d5ebc3a4c8a5ed35"},
+    {prefix:"atlas/img/",from:"s",to:"z",rev:"9d6bfa69905b75520476f6f9f913391b070aa143"},
+    {prefix:"atlas/thumb/",from:"a",to:"o",rev:"f88e8f4e0110db9de4c1f9890af3a110b2abd956"},
+    {prefix:"atlas/thumb/",from:"p",to:"z",rev:"8efa2c902e4b0ed1c2e16b765c3a13eb782eab3e"}
+];
 (function(){
   var origin = new URL("./", location.href).href.replace(/\/$/, "");
   var mirrors = [
@@ -26,6 +46,8 @@ window.__WA_REV_ART = "cf1a31a7074b4cd4c464bc6a3cc111ef8e868f07";
     "https://cdn.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@"
   ];
   window.__WA_ORIGIN = origin;
+  window.__WA_MIRRORS = mirrors;
+  window.__WA_MIRROR = mirrors[0];
   window.__WA_BASES = mirrors.map(function(p){ return p + window.__WA_REV_CDN; }).concat([origin]);
   window.__WA_ART_BASES = mirrors.map(function(p){ return p + window.__WA_REV_ART; }).concat([origin]);
   window.__WA_BASE = window.__WA_BASES[0];
@@ -53,15 +75,30 @@ window.__WA_REV_ART = "cf1a31a7074b4cd4c464bc6a3cc111ef8e868f07";
     document.documentElement.style.background="#f2f4f9";
   }
 })();
-window.__waIsArtPath=function(path){
-  return /^atlas\/art\//.test(String(path).replace(/^\//,""));
+window.__waRevFor=function(path){
+  var p=String(path).replace(/^\//,"");
+  var name=(p.split("/").pop()||"").toLowerCase();
+  var ch=name.charAt(0);
+  if(ch<"a"||ch>"z") ch="a";
+  var packs=window.__WA_PACKS||[];
+  for(var i=0;i<packs.length;i++){
+    var k=packs[i];
+    if(p.indexOf(k.prefix)===0 && ch>=k.from && ch<=k.to) return k.rev;
+  }
+  if(/^atlas\/art\//.test(p)) return window.__WA_REV_ART;
+  return window.__WA_REV_CDN;
 };
 window.__waBasesFor=function(path){
-  return window.__waIsArtPath(path) ? (window.__WA_ART_BASES||window.__WA_BASES) : (window.__WA_BASES||[]);
+  var origin=window.__WA_ORIGIN||".";
+  var rev=window.__waRevFor(path);
+  var mirrors=window.__WA_MIRRORS||[];
+  return mirrors.map(function(p){ return p+rev; }).concat([origin]);
 };
 window.__waPreferredBase=function(path){
-  if(window.__waIsArtPath(path)) return window.__WA_ART_BASE || window.__WA_BASE || ".";
-  return window.__WA_BASE || ".";
+  var origin=window.__WA_ORIGIN||".";
+  var mirror=window.__WA_MIRROR;
+  if(!mirror) return origin;
+  return (mirror+window.__waRevFor(path)).replace(/\/$/,"");
 };
 window.__waUrl=function(path){
   var b=window.__waPreferredBase(path).replace(/\/$/,"");
@@ -71,8 +108,8 @@ window.__waFetch=function(path, opts){
   opts=opts||{};
   var bases=window.__waBasesFor(path);
   var preferred=window.__waPreferredBase(path).replace(/\/$/,"");
-  var start=0;
-  for(var i=0;i<bases.length;i++){
+  var start=0, i;
+  for(i=0;i<bases.length;i++){
     if(bases[i].replace(/\/$/,"")===preferred){ start=i; break; }
   }
   var ordered=bases.slice(start).concat(bases.slice(0,start));
@@ -93,8 +130,12 @@ window.__waFetch=function(path, opts){
     return fetch(url, fetchOpts).then(function(r){
       clearTimeout(timer);
       if(r.ok){
-        if(window.__waIsArtPath(path)) window.__WA_ART_BASE=base;
-        else window.__WA_BASE=base;
+        try{
+          var host=new URL(base+"/").host;
+          if(/jsdelivr\.net$/.test(host)){
+            window.__WA_MIRROR="https://"+host+"/gh/ccxbhdzdwg/word-atlas-pocket@";
+          }
+        }catch(e){}
         return r;
       }
       return go(idx+1);
@@ -110,6 +151,13 @@ window.__waFetch=function(path, opts){
   var go=function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); };
   if(document.readyState==="complete") go();
   else window.addEventListener("load", go);
+})();
+window.__waSpeechAudio=(function(){
+  var a=new Audio();
+  a.playsInline=true;
+  a.setAttribute("playsinline","");
+  a.preload="auto";
+  return a;
 })();
 (function(){
   var Native=window.AudioContext||window.webkitAudioContext;
@@ -145,21 +193,123 @@ window.__waFetch=function(path, opts){
       }catch(e){}
     });
     try{
-      var a=new Audio("data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
-      a.playsInline=true; a.setAttribute("playsinline",""); a.volume=0.01;
+      var a=window.__waSpeechAudio;
+      a.playsInline=true; a.setAttribute("playsinline","");
+      a.volume=0.01;
+      a.src="data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
       a.play().catch(function(){});
     }catch(e){}
-    try{
-      if(window.speechSynthesis){
-        refreshVoices();
-        var u=new SpeechSynthesisUtterance(".");
-        u.volume=0; u.rate=5; u.lang="en-US";
-        window.speechSynthesis.speak(u);
-      }
-    }catch(e){}
+    try{ if(window.speechSynthesis){ refreshVoices(); window.speechSynthesis.cancel(); } }catch(e){}
   };
   unlockEvents.forEach(function(ev){ window.addEventListener(ev, window.__waUnlock, unlockOpts); });
 })();
+window.__waPlay=function(opts){
+  opts=opts||{};
+  var url=opts.url, text=String(opts.text||""), accent=opts.accent||"uk", rate=opts.rate||1, signal=opts.signal;
+  var el=window.__waSpeechAudio;
+  var stopped=function(){ return !!(signal&&signal.aborted); };
+  var playSrc=function(src, timeout){
+    return new Promise(function(resolve, reject){
+      if(stopped()) return resolve("stopped");
+      var settled=false, started=false;
+      var timer=setTimeout(function(){
+        if(settled||started) return;
+        settled=true; cleanup(); reject(new Error("timeout"));
+      }, timeout||4000);
+      var cleanup=function(){
+        el.onplaying=el.onended=el.onerror=el.onpause=null;
+        clearTimeout(timer);
+      };
+      var done=function(v){ if(settled) return; settled=true; cleanup(); resolve(v); };
+      el.onplaying=function(){ started=true; clearTimeout(timer); };
+      el.onended=function(){ done("recorded"); };
+      el.onerror=function(){ if(settled) return; settled=true; cleanup(); reject(new Error("error")); };
+      if(signal){
+        signal.addEventListener("abort", function(){ try{ el.pause(); }catch(e){} done("stopped"); }, {once:true});
+      }
+      try{ el.pause(); }catch(e){}
+      el.volume=1;
+      el.loop=false;
+      el.playbackRate=rate||1;
+      el.src=src;
+      var p=el.play();
+      if(p&&p.then) p.then(function(){ started=true; }, function(){ if(!settled&&!started){ settled=true; cleanup(); reject(new Error("play")); } });
+    });
+  };
+  var urlsFor=function(maybeUrl){
+    if(!maybeUrl) return [];
+    var path=maybeUrl;
+    if(/^https?:/i.test(maybeUrl)){
+      path=window.__waPathFromUrl(maybeUrl)||maybeUrl;
+      if(/^https?:/i.test(path)) return [maybeUrl];
+    }
+    path=String(path).replace(/^\//,"");
+    var bases=window.__waBasesFor(path);
+    var preferred=window.__waPreferredBase(path).replace(/\/$/,"");
+    var start=0, i;
+    for(i=0;i<bases.length;i++) if(bases[i].replace(/\/$/,"")===preferred){ start=i; break; }
+    var ordered=bases.slice(start).concat(bases.slice(0,start));
+    return ordered.map(function(b){ return b.replace(/\/$/,"")+"/"+path; });
+  };
+  var youdaoUrls=function(){
+    var t=text.trim();
+    if(!t) return [];
+    var type=accent==="us"?2:1;
+    var q=encodeURIComponent(t);
+    return [
+      "https://dict.youdao.com/dictvoice?audio="+q+"&type="+type,
+      "https://dict.youdao.com/dictvoice?audio="+q+"&le=eng"
+    ];
+  };
+  var playList=function(urls, timeout){
+    var i=0;
+    var next=function(){
+      if(stopped()) return Promise.resolve("stopped");
+      if(i>=urls.length) return Promise.reject(new Error("exhausted"));
+      return playSrc(urls[i++], timeout).catch(function(){ return next(); });
+    };
+    return next();
+  };
+  var tts=function(){
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance) return Promise.resolve("unsupported");
+    if(stopped()) return Promise.resolve("stopped");
+    var d=window.speechSynthesis;
+    try{ d.cancel(); }catch(e){}
+    try{ if(d.resume) d.resume(); }catch(e){}
+    return new Promise(function(resolve){
+      var m=new SpeechSynthesisUtterance(text);
+      window.__waUtterance=m;
+      m.lang=accent==="uk"?"en-GB":"en-US";
+      m.rate=Math.max(0.5, Math.min(1.8, (rate||1)*0.95));
+      var vs=[];
+      try{ vs=(d.getVoices&&d.getVoices())||window.__waVoices||[]; }catch(e){}
+      var en=vs.filter(function(y){ return /^en(?:[-_]|$)/i.test(y.lang||""); });
+      var voice=en.filter(function(y){ return y.localService && (y.lang||"").replace("_","-")===m.lang; })[0]
+        || en.filter(function(y){ return (y.lang||"").indexOf(m.lang.slice(0,2))===0; })[0]
+        || en[0];
+      if(voice) m.voice=voice;
+      var done=function(v){
+        m.onend=m.onerror=null;
+        resolve(v);
+      };
+      if(signal) signal.addEventListener("abort", function(){ try{ d.cancel(); }catch(e){} done("stopped"); }, {once:true});
+      m.onend=function(){ done("device"); };
+      m.onerror=function(){ done("unsupported"); };
+      try{ d.speak(m); }catch(e){ done("unsupported"); }
+    });
+  };
+  var rec=urlsFor(url);
+  var chain=rec.length?playList(rec, 4000):Promise.reject(new Error("no rec"));
+  return chain.catch(function(){
+    if(stopped()) return "stopped";
+    var ys=youdaoUrls();
+    if(!ys.length) return Promise.reject(new Error("no youdao"));
+    return playList(ys, 3000);
+  }).catch(function(){
+    if(stopped()) return "stopped";
+    return tts();
+  }).then(function(v){ return v; }, function(){ return "unsupported"; });
+};
 window.__waHtmlPlay=function(path, opts){
   opts=opts||{};
   var a=new Audio();
@@ -229,7 +379,7 @@ document.addEventListener("error", function(e){
 <div id="root"></div>
 <script type="module">
 const cssPath="assets/index-BHuBgUL1.css";
-const jsPath="assets/index-CEooY62U.js";
+const jsPath="assets/index-75e05697.js";
 const origin=window.__WA_ORIGIN || new URL("./", location.href).href.replace(/\/$/,"");
 function probe(url, ms){
   const ctrl=new AbortController();
@@ -255,13 +405,14 @@ async function pickBase(){
   if(cdns.length){
     try{
       const winner=await Promise.any(cdns.map((b)=>probeBase(b, ms)));
-      window.__WA_BASE=winner;
       const host=new URL(winner).host;
-      const art=(window.__WA_ART_BASES||[]).find((b)=>b!==origin && b.includes(host)) || winner;
-      window.__WA_ART_BASE=art.replace(/\/$/,"");
+      window.__WA_MIRROR="https://"+host+"/gh/ccxbhdzdwg/word-atlas-pocket@";
+      window.__WA_BASE=winner;
+      window.__WA_ART_BASE=(window.__WA_MIRROR+window.__WA_REV_ART).replace(/\/$/,"");
       return winner;
     }catch{}
   }
+  window.__WA_MIRROR="";
   window.__WA_BASE=origin;
   window.__WA_ART_BASE=origin;
   return origin;
@@ -280,6 +431,7 @@ try{
   await import(base+"/"+jsPath);
 }catch(e){
   if(base!==origin){
+    window.__WA_MIRROR="";
     window.__WA_BASE=origin;
     window.__WA_ART_BASE=origin;
     await import(origin+"/"+jsPath);
