@@ -200,20 +200,28 @@ window.__waPathFromUrl=function(url){
   }catch(e){}
   return null;
 };
-document.addEventListener("error", function(e){
-  var el=e.target;
-  if(!el || (el.tagName!=="IMG" && el.tagName!=="AUDIO" && el.tagName!=="SOURCE")) return;
+window.__waAdvanceSrc=function(el){
+  if(!el) return false;
   var failed=el.currentSrc||el.src||"";
   var path=el.dataset.waPath || window.__waPathFromUrl(failed);
-  if(!path) return;
+  if(!path) return false;
   var bases=window.__waBasesFor(path);
-  var start=0, i;
+  var start=-1, i;
   for(i=0;i<bases.length;i++){
     if(failed.indexOf(bases[i].replace(/\/$/,""))===0){ start=i+1; break; }
   }
-  if(start>=bases.length) return;
+  if(start<0||start>=bases.length) return false;
   el.dataset.waPath=path;
   el.src=bases[start].replace(/\/$/,"")+"/"+path;
+  return true;
+};
+document.addEventListener("error", function(e){
+  var el=e.target;
+  if(!el || (el.tagName!=="IMG" && el.tagName!=="AUDIO" && el.tagName!=="SOURCE")) return;
+  if(window.__waAdvanceSrc(el)){
+    e.stopPropagation();
+    if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+  }
 }, true);
 </script>
 </head>
