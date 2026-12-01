@@ -18,6 +18,7 @@ window.__WA_REV = "83c61ea5c8f35673fda1e8b340e3fa57ec2b26b0";
 window.__WA_BASES = [
   "https://testingcf.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
   "https://fastly.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
+  "https://gcore.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
   "https://cdn.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
   new URL("./", location.href).href.replace(/\/$/, "")
 ];
@@ -130,6 +131,31 @@ window.__waAmbHtml=function(id, volume){
   var el=window.__waHtmlPlay("sfx/amb-"+id+".mp3", {volume: Math.max(0, Math.min(1, volume==null?0.45:volume))*0.9});
   if(el){ el.loop=true; window.__waAmbEl=el; }
 };
+window.__waPathFromUrl=function(url){
+  try{
+    var u=new URL(url, location.href);
+    var m=u.pathname.match(/word-atlas-pocket(?:@[^/]+)?\/(.*)$/);
+    if(m) return m[1];
+    var root=new URL("./", location.href);
+    if(u.href.indexOf(root.href)===0) return u.href.slice(root.href.length).replace(/^\//,"");
+  }catch(e){}
+  return null;
+};
+document.addEventListener("error", function(e){
+  var el=e.target;
+  if(!el || (el.tagName!=="IMG" && el.tagName!=="AUDIO" && el.tagName!=="SOURCE")) return;
+  var failed=el.currentSrc||el.src||"";
+  var path=el.dataset.waPath || window.__waPathFromUrl(failed);
+  if(!path) return;
+  var bases=window.__WA_BASES||[];
+  var start=0;
+  for(var i=0;i<bases.length;i++){
+    if(failed.indexOf(bases[i].replace(/\/$/,""))===0){ start=i+1; break; }
+  }
+  if(start>=bases.length) return;
+  el.dataset.waPath=path;
+  el.src=bases[start].replace(/\/$/,"")+"/"+path;
+}, true);
 </script>
 </head>
 <body>
@@ -144,15 +170,20 @@ function probe(url, ms){
 }
 async function pickBase(){
   const bases=window.__WA_BASES;
+  const origin=new URL("./", location.href).href.replace(/\/$/,"");
   for (let i=0;i<bases.length;i++){
     const base=bases[i].replace(/\/$/,"");
-    const isLocal=base===new URL("./", location.href).href.replace(/\/$/,"");
+    const isLocal=base===origin;
+    const ms=isLocal?8000:4000;
     try{
-      const r=await probe(base+"/"+cssPath, isLocal?8000:2500);
-      if(r.ok){ window.__WA_BASE=base; return base; }
+      const r=await probe(base+"/"+cssPath, ms);
+      if(!r.ok) continue;
+      const img=await probe(base+"/brand/hero.webp", ms);
+      if(!img.ok) continue;
+      window.__WA_BASE=base; return base;
     }catch{}
   }
-  window.__WA_BASE=new URL("./", location.href).href.replace(/\/$/,"");
+  window.__WA_BASE=origin;
   return window.__WA_BASE;
 }
 const base=await pickBase();
