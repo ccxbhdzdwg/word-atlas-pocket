@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111319">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="词光">
+<meta name="description" content="随身学习 7,298 个雅思词汇，练习拼写与听力，按记忆进度复习。">
+<title>词光 · 随身词册</title>
+<link rel="apple-touch-icon" href="./icon-512.png">
+<link rel="icon" href="./favicon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>html,body{background:#111319;color:#f4f5fa;margin:0;min-height:100%;color-scheme:dark}</style>
+<script>
+window.__WA_REV_CDN = "CDN_SHA_PLACEHOLDER";
+window.__WA_REV_ART = "ART_SHA_PLACEHOLDER";
+(function(){
+  var origin = new URL("./", location.href).href.replace(/\/$/, "");
+  var mirrors = [
+    "https://testingcf.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@",
+    "https://fastly.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@",
+    "https://gcore.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@",
+    "https://cdn.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@"
+  ];
+  window.__WA_ORIGIN = origin;
+  window.__WA_BASES = mirrors.map(function(p){ return p + window.__WA_REV_CDN; }).concat([origin]);
+  window.__WA_ART_BASES = mirrors.map(function(p){ return p + window.__WA_REV_ART; }).concat([origin]);
+  window.__WA_BASE = window.__WA_BASES[0];
+  window.__WA_ART_BASE = window.__WA_ART_BASES[0];
+})();
+(function(){
+  var KEY="word-atlas:settings", FLAG="word-atlas:dark-default-v2", theme="dark";
+  try{
+    var raw=localStorage.getItem(KEY);
+    var s=raw?JSON.parse(raw):{};
+    if(!localStorage.getItem(FLAG)){
+      if(!s||typeof s!=="object") s={};
+      if(!s.theme||s.theme==="system") s.theme="dark";
+      localStorage.setItem(KEY, JSON.stringify(s));
+      localStorage.setItem(FLAG,"1");
+    }
+    if(s&&s.theme==="light") theme="light";
+    else if(s&&s.theme==="system") theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+  }catch(e){}
+  document.documentElement.setAttribute("data-theme", theme);
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", theme==="dark"?"#111319":"#f2f4f9");
+  if(theme==="light"){
+    document.documentElement.style.colorScheme="light";
+    document.documentElement.style.background="#f2f4f9";
+  }
+})();
+window.__waIsArtPath=function(path){
+  return /^atlas\/art\//.test(String(path).replace(/^\//,""));
+};
+window.__waBasesFor=function(path){
+  return window.__waIsArtPath(path) ? (window.__WA_ART_BASES||window.__WA_BASES) : (window.__WA_BASES||[]);
+};
+window.__waPreferredBase=function(path){
+  if(window.__waIsArtPath(path)) return window.__WA_ART_BASE || window.__WA_BASE || ".";
+  return window.__WA_BASE || ".";
+};
+window.__waUrl=function(path){
+  var b=window.__waPreferredBase(path).replace(/\/$/,"");
+  return b+"/"+String(path).replace(/^\//,"");
+};
+window.__waFetch=function(path, opts){
+  opts=opts||{};
+  var bases=window.__waBasesFor(path);
+  var preferred=window.__waPreferredBase(path).replace(/\/$/,"");
+  var start=0;
+  for(var i=0;i<bases.length;i++){
+    if(bases[i].replace(/\/$/,"")===preferred){ start=i; break; }
+  }
+  var ordered=bases.slice(start).concat(bases.slice(0,start));
+  var timeout=opts.waTimeout||5000;
+  var go=function(idx){
+    if(idx>=ordered.length) return Promise.reject(new Error("asset fetch failed: "+path));
+    var base=ordered[idx].replace(/\/$/,"");
+    var url=base+"/"+String(path).replace(/^\//,"");
+    var ctrl=new AbortController();
+    var timer=setTimeout(function(){ ctrl.abort(); }, timeout);
+    var fetchOpts={};
+    for(var k in opts) if(k!=="waTimeout" && k!=="signal") fetchOpts[k]=opts[k];
+    if(opts.signal){
+      if(opts.signal.aborted) ctrl.abort();
+      else opts.signal.addEventListener("abort", function(){ ctrl.abort(); }, {once:true});
+    }
+    fetchOpts.signal=ctrl.signal;
+    return fetch(url, fetchOpts).then(function(r){
+      clearTimeout(timer);
+      if(r.ok){
+        if(window.__waIsArtPath(path)) window.__WA_ART_BASE=base;
+        else window.__WA_BASE=base;
+        return r;
+      }
+      return go(idx+1);
+    }).catch(function(){
+      clearTimeout(timer);
+      return go(idx+1);
+    });
+  };
+  return go(0);
+};
+(function(){
+  if(!("serviceWorker" in navigator)) return;
+  var go=function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); };
+  if(document.readyState==="complete") go();
+  else window.addEventListener("load", go);
+})();
+(function(){
+  var Native=window.AudioContext||window.webkitAudioContext;
+  var ctxs=[];
+  if(Native){
+    var wrap=function(C){
+      var F=function(opts){ var c=new C(opts); ctxs.push(c); return c; };
+      F.prototype=C.prototype;
+      try{ Object.defineProperty(F,"name",{value:C.name}); }catch(e){}
+      return F;
+    };
+    window.AudioContext=wrap(window.AudioContext||Native);
+    if(window.webkitAudioContext) window.webkitAudioContext=wrap(Native);
+  }
+  var unlocked=false;
+  var unlockEvents=["pointerdown","touchstart","click","keydown"];
+  var unlockOpts={capture:true, passive:true};
+  function refreshVoices(){
+    try{ if(window.speechSynthesis) window.__waVoices=window.speechSynthesis.getVoices()||[]; }catch(e){}
+  }
+  refreshVoices();
+  try{ if(window.speechSynthesis) window.speechSynthesis.addEventListener("voiceschanged", refreshVoices); }catch(e){}
+  window.__waUnlock=function(){
+    if(unlocked) return;
+    unlocked=true;
+    unlockEvents.forEach(function(ev){ window.removeEventListener(ev, window.__waUnlock, unlockOpts); });
+    ctxs.forEach(function(c){
+      if(c.state==="suspended") c.resume().catch(function(){});
+      try{
+        var buf=c.createBuffer(1,1,c.sampleRate||44100);
+        var src=c.createBufferSource();
+        src.buffer=buf; src.connect(c.destination); src.start(0);
+      }catch(e){}
+    });
+    try{
+      var a=new Audio("data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+      a.playsInline=true; a.setAttribute("playsinline",""); a.volume=0.01;
+      a.play().catch(function(){});
+    }catch(e){}
+    try{
+      if(window.speechSynthesis){
+        refreshVoices();
+        var u=new SpeechSynthesisUtterance(".");
+        u.volume=0; u.rate=5; u.lang="en-US";
+        window.speechSynthesis.speak(u);
+      }
+    }catch(e){}
+  };
+  unlockEvents.forEach(function(ev){ window.addEventListener(ev, window.__waUnlock, unlockOpts); });
+})();
+window.__waHtmlPlay=function(path, opts){
+  opts=opts||{};
+  var a=new Audio();
+  a.playsInline=true; a.setAttribute("playsinline","");
+  a.preload="auto";
+  a.volume=Math.max(0, Math.min(1, opts.volume==null?1:opts.volume));
+  var bases=window.__waBasesFor(path);
+  var preferred=window.__waPreferredBase(path).replace(/\/$/,"");
+  var start=0, i, started=false;
+  for(i=0;i<bases.length;i++){ if(bases[i].replace(/\/$/,"")===preferred){ start=i; break; } }
+  var ordered=bases.slice(start).concat(bases.slice(0,start));
+  var n=0;
+  var tryNext=function(){
+    if(started||n>=ordered.length) return;
+    a.src=ordered[n++].replace(/\/$/,"")+"/"+String(path).replace(/^\//,"");
+    var p=a.play();
+    if(p&&p.then) p.then(function(){ started=true; }).catch(tryNext);
+  };
+  if(opts.delay) setTimeout(tryNext, opts.delay*1000); else tryNext();
+  return a;
+};
+window.__waAmbHtml=function(id, volume){
+  if(window.__waAmbEl){
+    try{ window.__waAmbEl.pause(); window.__waAmbEl.removeAttribute("src"); window.__waAmbEl.load(); }catch(e){}
+    window.__waAmbEl=null;
+  }
+  if(!id) return;
+  var el=window.__waHtmlPlay("sfx/amb-"+id+".mp3", {volume: Math.max(0, Math.min(1, volume==null?0.45:volume))*0.9});
+  if(el){ el.loop=true; window.__waAmbEl=el; }
+};
+window.__waPathFromUrl=function(url){
+  try{
+    var u=new URL(url, location.href);
+    var m=u.pathname.match(/word-atlas-pocket(?:@[^/]+)?\/(.*)$/);
+    if(m) return m[1];
+    var root=new URL("./", location.href);
+    if(u.href.indexOf(root.href)===0) return u.href.slice(root.href.length).replace(/^\//,"");
+  }catch(e){}
+  return null;
+};
+document.addEventListener("error", function(e){
+  var el=e.target;
+  if(!el || (el.tagName!=="IMG" && el.tagName!=="AUDIO" && el.tagName!=="SOURCE")) return;
+  var failed=el.currentSrc||el.src||"";
+  var path=el.dataset.waPath || window.__waPathFromUrl(failed);
+  if(!path) return;
+  var bases=window.__waBasesFor(path);
+  var start=0, i;
+  for(i=0;i<bases.length;i++){
+    if(failed.indexOf(bases[i].replace(/\/$/,""))===0){ start=i+1; break; }
+  }
+  if(start>=bases.length) return;
+  el.dataset.waPath=path;
+  el.src=bases[start].replace(/\/$/,"")+"/"+path;
+}, true);
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+const cssPath="assets/index-BHuBgUL1.css";
+const jsPath="assets/index-CEooY62U.js";
+const origin=window.__WA_ORIGIN || new URL("./", location.href).href.replace(/\/$/,"");
+function probe(url, ms){
+  const ctrl=new AbortController();
+  const t=setTimeout(()=>ctrl.abort(), ms);
+  return fetch(url, {method:"HEAD", mode:"cors", signal:ctrl.signal, cache:"default"})
+    .then((r)=>{ if(r.ok) return r; throw new Error(String(r.status)); })
+    .catch(()=>fetch(url, {method:"GET", mode:"cors", signal:ctrl.signal, cache:"default", headers:{Range:"bytes=0-0"}}))
+    .finally(()=>clearTimeout(t));
+}
+function probeBase(base, ms){
+  const b=base.replace(/\/$/,"");
+  return Promise.all([
+    probe(b+"/"+cssPath, ms),
+    probe(b+"/brand/hero.webp", ms)
+  ]).then(([css, img])=>{
+    if(!css.ok || !img.ok) throw new Error("probe failed");
+    return b;
+  });
+}
+async function pickBase(){
+  const cdns=(window.__WA_BASES||[]).filter((b)=>b.replace(/\/$/,"")!==origin);
+  const ms=2500;
+  if(cdns.length){
+    try{
+      const winner=await Promise.any(cdns.map((b)=>probeBase(b, ms)));
+      window.__WA_BASE=winner;
+      const host=new URL(winner).host;
+      const art=(window.__WA_ART_BASES||[]).find((b)=>b!==origin && b.includes(host)) || winner;
+      window.__WA_ART_BASE=art.replace(/\/$/,"");
+      return winner;
+    }catch{}
+  }
+  window.__WA_BASE=origin;
+  window.__WA_ART_BASE=origin;
+  return origin;
+}
+const base=await pickBase();
+const css=document.createElement("link");
+css.rel="stylesheet"; css.crossOrigin="anonymous"; css.href=base+"/"+cssPath;
+document.head.appendChild(css);
+const pre=document.createElement("link");
+pre.rel="preload"; pre.as="fetch"; pre.crossOrigin="anonymous"; pre.href=base+"/atlas/index.json";
+document.head.appendChild(pre);
+const hero=document.createElement("link");
+hero.rel="preload"; hero.as="image"; hero.href=base+"/brand/hero.webp";
+document.head.appendChild(hero);
+try{
+  await import(base+"/"+jsPath);
+}catch(e){
+  if(base!==origin){
+    window.__WA_BASE=origin;
+    window.__WA_ART_BASE=origin;
+    await import(origin+"/"+jsPath);
+  }else{
+    throw e;
+  }
+}
+</script>
+</body>
+</html>
