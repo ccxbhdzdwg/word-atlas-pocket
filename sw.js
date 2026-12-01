@@ -1,19 +1,29 @@
-const CACHE = "word-atlas-pocket-v2";
+const CACHE = "word-atlas-pocket-v3";
 const root = new URL("./", self.registration.scope).href;
+const PRECACHE = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./favicon.svg",
+  "./icon-512.png",
+  "./assets/index-BHuBgUL1.css",
+  "./assets/index-CEooY62U.js",
+  "./atlas/index.json"
+];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const shell = await fetch(root, {cache:"reload"});
     if (!shell.ok) throw new Error("Cannot cache application shell");
-    const html = await shell.clone().text();
-    const assets = Array.from(html.matchAll(/(?:src|href)="([^"]*assets\/[^"]+)"/g), match => new URL(match[1], root).href)
-      .filter(url => url.startsWith(root));
-    try {
-      await cache.addAll([...assets, new URL("atlas/index.json", root).href]);
-    } catch {
-      /* Origin may be slow; runtime caching will fill in. */
-    }
     await cache.put(root, shell);
+    await Promise.all(PRECACHE.map(async path => {
+      const url = new URL(path, root).href;
+      if (!url.startsWith(root)) return;
+      try {
+        const res = await fetch(url, {cache:"reload"});
+        if (res.ok) await cache.put(url, res);
+      } catch { /* Origin may be slow; runtime caching will fill in. */ }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -29,7 +39,7 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     if(request.mode === "navigate") {
-      try {return await fetch(request);} catch {return (await cache.match(root)) || Response.error();}
+      try {return await fetch(request);} catch {return (await cache.match(root)) || (await cache.match(new URL("./index.html", root).href)) || Response.error();}
     }
     const cached = await cache.match(request);
     if(cached) return cached;

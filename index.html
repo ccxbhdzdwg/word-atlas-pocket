@@ -15,15 +15,22 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <style>html,body{background:#111319;color:#f4f5fa;margin:0;min-height:100%;color-scheme:dark}</style>
 <script>
-window.__WA_REV = "83c61ea5c8f35673fda1e8b340e3fa57ec2b26b0";
-window.__WA_BASES = [
-  "https://testingcf.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
-  "https://fastly.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
-  "https://gcore.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
-  "https://cdn.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@" + window.__WA_REV,
-  new URL("./", location.href).href.replace(/\/$/, "")
-];
-window.__WA_BASE = window.__WA_BASES[0];
+window.__WA_REV_CDN = "CDN_SHA_PLACEHOLDER";
+window.__WA_REV_ART = "ART_SHA_PLACEHOLDER";
+(function(){
+  var origin = new URL("./", location.href).href.replace(/\/$/, "");
+  var mirrors = [
+    "https://testingcf.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@",
+    "https://fastly.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@",
+    "https://gcore.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@",
+    "https://cdn.jsdelivr.net/gh/ccxbhdzdwg/word-atlas-pocket@"
+  ];
+  window.__WA_ORIGIN = origin;
+  window.__WA_BASES = mirrors.map(function(p){ return p + window.__WA_REV_CDN; }).concat([origin]);
+  window.__WA_ART_BASES = mirrors.map(function(p){ return p + window.__WA_REV_ART; }).concat([origin]);
+  window.__WA_BASE = window.__WA_BASES[0];
+  window.__WA_ART_BASE = window.__WA_ART_BASES[0];
+})();
 (function(){
   var KEY="word-atlas:settings", FLAG="word-atlas:dark-default-v2", theme="dark";
   try{
@@ -46,24 +53,64 @@ window.__WA_BASE = window.__WA_BASES[0];
     document.documentElement.style.background="#f2f4f9";
   }
 })();
+window.__waIsArtPath=function(path){
+  return /^atlas\/art\//.test(String(path).replace(/^\//,""));
+};
+window.__waBasesFor=function(path){
+  return window.__waIsArtPath(path) ? (window.__WA_ART_BASES||window.__WA_BASES) : (window.__WA_BASES||[]);
+};
+window.__waPreferredBase=function(path){
+  if(window.__waIsArtPath(path)) return window.__WA_ART_BASE || window.__WA_BASE || ".";
+  return window.__WA_BASE || ".";
+};
 window.__waUrl=function(path){
-  var b=(window.__WA_BASE||".").replace(/\/$/,"");
+  var b=window.__waPreferredBase(path).replace(/\/$/,"");
   return b+"/"+String(path).replace(/^\//,"");
 };
 window.__waFetch=function(path, opts){
-  var bases=window.__WA_BASES||[window.__WA_BASE||"."];
-  var i=0;
-  var go=function(){
-    if(i>=bases.length) return Promise.reject(new Error("asset fetch failed: "+path));
-    var base=bases[i++].replace(/\/$/,"");
+  opts=opts||{};
+  var bases=window.__waBasesFor(path);
+  var preferred=window.__waPreferredBase(path).replace(/\/$/,"");
+  var start=0;
+  for(var i=0;i<bases.length;i++){
+    if(bases[i].replace(/\/$/,"")===preferred){ start=i; break; }
+  }
+  var ordered=bases.slice(start).concat(bases.slice(0,start));
+  var timeout=opts.waTimeout||5000;
+  var go=function(idx){
+    if(idx>=ordered.length) return Promise.reject(new Error("asset fetch failed: "+path));
+    var base=ordered[idx].replace(/\/$/,"");
     var url=base+"/"+String(path).replace(/^\//,"");
-    return fetch(url, opts).then(function(r){
-      if(r.ok){ window.__WA_BASE=base; return r; }
-      return go();
-    }).catch(function(){ return go(); });
+    var ctrl=new AbortController();
+    var timer=setTimeout(function(){ ctrl.abort(); }, timeout);
+    var fetchOpts={};
+    for(var k in opts) if(k!=="waTimeout" && k!=="signal") fetchOpts[k]=opts[k];
+    if(opts.signal){
+      if(opts.signal.aborted) ctrl.abort();
+      else opts.signal.addEventListener("abort", function(){ ctrl.abort(); }, {once:true});
+    }
+    fetchOpts.signal=ctrl.signal;
+    return fetch(url, fetchOpts).then(function(r){
+      clearTimeout(timer);
+      if(r.ok){
+        if(window.__waIsArtPath(path)) window.__WA_ART_BASE=base;
+        else window.__WA_BASE=base;
+        return r;
+      }
+      return go(idx+1);
+    }).catch(function(){
+      clearTimeout(timer);
+      return go(idx+1);
+    });
   };
-  return go();
+  return go(0);
 };
+(function(){
+  if(!("serviceWorker" in navigator)) return;
+  var go=function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); };
+  if(document.readyState==="complete") go();
+  else window.addEventListener("load", go);
+})();
 (function(){
   var Native=window.AudioContext||window.webkitAudioContext;
   var ctxs=[];
@@ -78,7 +125,17 @@ window.__waFetch=function(path, opts){
     if(window.webkitAudioContext) window.webkitAudioContext=wrap(Native);
   }
   var unlocked=false;
+  var unlockEvents=["pointerdown","touchstart","click","keydown"];
+  var unlockOpts={capture:true, passive:true};
+  function refreshVoices(){
+    try{ if(window.speechSynthesis) window.__waVoices=window.speechSynthesis.getVoices()||[]; }catch(e){}
+  }
+  refreshVoices();
+  try{ if(window.speechSynthesis) window.speechSynthesis.addEventListener("voiceschanged", refreshVoices); }catch(e){}
   window.__waUnlock=function(){
+    if(unlocked) return;
+    unlocked=true;
+    unlockEvents.forEach(function(ev){ window.removeEventListener(ev, window.__waUnlock, unlockOpts); });
     ctxs.forEach(function(c){
       if(c.state==="suspended") c.resume().catch(function(){});
       try{
@@ -87,24 +144,21 @@ window.__waFetch=function(path, opts){
         src.buffer=buf; src.connect(c.destination); src.start(0);
       }catch(e){}
     });
-    if(unlocked) return;
-    unlocked=true;
     try{
-      var a=new Audio("data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAAAYYoUwA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//sQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
+      var a=new Audio("data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
       a.playsInline=true; a.setAttribute("playsinline",""); a.volume=0.01;
       a.play().catch(function(){});
     }catch(e){}
     try{
       if(window.speechSynthesis){
-        window.speechSynthesis.getVoices();
-        var u=new SpeechSynthesisUtterance(" ");
-        u.volume=0; window.speechSynthesis.speak(u); window.speechSynthesis.cancel();
+        refreshVoices();
+        var u=new SpeechSynthesisUtterance(".");
+        u.volume=0; u.rate=5; u.lang="en-US";
+        window.speechSynthesis.speak(u);
       }
     }catch(e){}
   };
-  ["pointerdown","touchstart","click","keydown"].forEach(function(ev){
-    window.addEventListener(ev, window.__waUnlock, {capture:true, passive:true});
-  });
+  unlockEvents.forEach(function(ev){ window.addEventListener(ev, window.__waUnlock, unlockOpts); });
 })();
 window.__waHtmlPlay=function(path, opts){
   opts=opts||{};
@@ -112,11 +166,15 @@ window.__waHtmlPlay=function(path, opts){
   a.playsInline=true; a.setAttribute("playsinline","");
   a.preload="auto";
   a.volume=Math.max(0, Math.min(1, opts.volume==null?1:opts.volume));
-  var bases=window.__WA_BASES||["."];
-  var i=0, started=false;
+  var bases=window.__waBasesFor(path);
+  var preferred=window.__waPreferredBase(path).replace(/\/$/,"");
+  var start=0, i, started=false;
+  for(i=0;i<bases.length;i++){ if(bases[i].replace(/\/$/,"")===preferred){ start=i; break; } }
+  var ordered=bases.slice(start).concat(bases.slice(0,start));
+  var n=0;
   var tryNext=function(){
-    if(started||i>=bases.length) return;
-    a.src=bases[i++].replace(/\/$/,"")+"/"+String(path).replace(/^\//,"");
+    if(started||n>=ordered.length) return;
+    a.src=ordered[n++].replace(/\/$/,"")+"/"+String(path).replace(/^\//,"");
     var p=a.play();
     if(p&&p.then) p.then(function(){ started=true; }).catch(tryNext);
   };
@@ -148,9 +206,9 @@ document.addEventListener("error", function(e){
   var failed=el.currentSrc||el.src||"";
   var path=el.dataset.waPath || window.__waPathFromUrl(failed);
   if(!path) return;
-  var bases=window.__WA_BASES||[];
-  var start=0;
-  for(var i=0;i<bases.length;i++){
+  var bases=window.__waBasesFor(path);
+  var start=0, i;
+  for(i=0;i<bases.length;i++){
     if(failed.indexOf(bases[i].replace(/\/$/,""))===0){ start=i+1; break; }
   }
   if(start>=bases.length) return;
@@ -164,30 +222,41 @@ document.addEventListener("error", function(e){
 <script type="module">
 const cssPath="assets/index-BHuBgUL1.css";
 const jsPath="assets/index-CEooY62U.js";
+const origin=window.__WA_ORIGIN || new URL("./", location.href).href.replace(/\/$/,"");
 function probe(url, ms){
   const ctrl=new AbortController();
   const t=setTimeout(()=>ctrl.abort(), ms);
   return fetch(url, {method:"HEAD", mode:"cors", signal:ctrl.signal, cache:"default"})
+    .then((r)=>{ if(r.ok) return r; throw new Error(String(r.status)); })
     .catch(()=>fetch(url, {method:"GET", mode:"cors", signal:ctrl.signal, cache:"default", headers:{Range:"bytes=0-0"}}))
     .finally(()=>clearTimeout(t));
 }
+function probeBase(base, ms){
+  const b=base.replace(/\/$/,"");
+  return Promise.all([
+    probe(b+"/"+cssPath, ms),
+    probe(b+"/brand/hero.webp", ms)
+  ]).then(([css, img])=>{
+    if(!css.ok || !img.ok) throw new Error("probe failed");
+    return b;
+  });
+}
 async function pickBase(){
-  const bases=window.__WA_BASES;
-  const origin=new URL("./", location.href).href.replace(/\/$/,"");
-  for (let i=0;i<bases.length;i++){
-    const base=bases[i].replace(/\/$/,"");
-    const isLocal=base===origin;
-    const ms=isLocal?8000:4000;
+  const cdns=(window.__WA_BASES||[]).filter((b)=>b.replace(/\/$/,"")!==origin);
+  const ms=2500;
+  if(cdns.length){
     try{
-      const r=await probe(base+"/"+cssPath, ms);
-      if(!r.ok) continue;
-      const img=await probe(base+"/brand/hero.webp", ms);
-      if(!img.ok) continue;
-      window.__WA_BASE=base; return base;
+      const winner=await Promise.any(cdns.map((b)=>probeBase(b, ms)));
+      window.__WA_BASE=winner;
+      const host=new URL(winner).host;
+      const art=(window.__WA_ART_BASES||[]).find((b)=>b!==origin && b.includes(host)) || winner;
+      window.__WA_ART_BASE=art.replace(/\/$/,"");
+      return winner;
     }catch{}
   }
   window.__WA_BASE=origin;
-  return window.__WA_BASE;
+  window.__WA_ART_BASE=origin;
+  return origin;
 }
 const base=await pickBase();
 const css=document.createElement("link");
@@ -199,7 +268,17 @@ document.head.appendChild(pre);
 const hero=document.createElement("link");
 hero.rel="preload"; hero.as="image"; hero.href=base+"/brand/hero.webp";
 document.head.appendChild(hero);
-await import(base+"/"+jsPath);
+try{
+  await import(base+"/"+jsPath);
+}catch(e){
+  if(base!==origin){
+    window.__WA_BASE=origin;
+    window.__WA_ART_BASE=origin;
+    await import(origin+"/"+jsPath);
+  }else{
+    throw e;
+  }
+}
 </script>
 </body>
 </html>
