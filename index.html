@@ -166,7 +166,9 @@ const jsPath="assets/index-CEooY62U.js";
 function probe(url, ms){
   const ctrl=new AbortController();
   const t=setTimeout(()=>ctrl.abort(), ms);
-  return fetch(url, {mode:"cors", signal:ctrl.signal, cache:"default"}).finally(()=>clearTimeout(t));
+  return fetch(url, {method:"HEAD", mode:"cors", signal:ctrl.signal, cache:"default"})
+    .catch(()=>fetch(url, {method:"GET", mode:"cors", signal:ctrl.signal, cache:"default", headers:{Range:"bytes=0-0"}}))
+    .finally(()=>clearTimeout(t));
 }
 async function pickBase(){
   const bases=window.__WA_BASES;
