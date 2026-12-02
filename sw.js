@@ -1,4 +1,4 @@
-const CACHE = "word-atlas-pocket-v6";
+const CACHE = "word-atlas-pocket-v7";
 const root = new URL("./", self.registration.scope).href;
 const PRECACHE = [
   "./",
@@ -6,8 +6,8 @@ const PRECACHE = [
   "./manifest.webmanifest",
   "./favicon.svg",
   "./icon-512.png",
-  "./assets/index-BHuBgUL1.css",
-  "./assets/index-e47880e8.js",
+  "./assets/index-cc5067a1.css",
+  "./assets/index-5243df18.js",
   "./atlas/index.json"
 ];
 self.addEventListener("install", event => {
