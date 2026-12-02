@@ -1,4 +1,4 @@
-const CACHE = "word-atlas-pocket-v8";
+const CACHE = "word-atlas-pocket-v9";
 const root = new URL("./", self.registration.scope).href;
 const PRECACHE = [
   "./",
