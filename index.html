@@ -15,7 +15,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <style>html,body{background:#111319;color:#f4f5fa;margin:0;min-height:100%;color-scheme:dark}</style>
 <script>
-window.__WA_REV_CDN = "35b45e427ada335c14faa04d3eaf7cad62370a30";
+window.__WA_REV_CDN = "0a8d3a61577c804b0b12e6ae2742d44627f20236";
 window.__WA_REV_ART = "cf1a31a7074b4cd4c464bc6a3cc111ef8e868f07";
 window.__WA_PACKS = [
     {prefix:"atlas/audio/uk/",from:"a",to:"q",rev:"b27c1adaee7b17f83d52e4c24961af4ace7a0ec8"},
@@ -27,8 +27,20 @@ window.__WA_PACKS = [
     {prefix:"atlas/audio/ex/",from:"i",to:"o",rev:"cacb9e61dfaf14400b61da00234ec59ca90c1367"},
     {prefix:"atlas/audio/ex/",from:"p",to:"r",rev:"7ffa916b0543a17fc8ad0bda72780e34c849594d"},
     {prefix:"atlas/audio/ex/",from:"s",to:"z",rev:"e27d918882868573c02d0ca5949ab78e974a551c"},
-    {prefix:"atlas/audio/ex2/",from:"a",to:"r",rev:"37ae2f03973a8b0aa3b106815f8974f7bc846e54"},
-    {prefix:"atlas/audio/ex2/",from:"s",to:"z",rev:"f0781b8e8f96c2c55eebfaec22622edf40f98012"},
+    {prefix:"atlas/audio/ex2/",from:"a",to:"a",rev:"5a393b4f314bcafdba74a4fee31958a109bf44f2"},
+    {prefix:"atlas/audio/ex2/",from:"b",to:"b",rev:"8defe104f83dc09f2ca83f2d0d3367c1fdae19e0"},
+    {prefix:"atlas/audio/ex2/",from:"c",to:"c",rev:"0c1530bc2ef1b58e669eefde1fface2379a73c05"},
+    {prefix:"atlas/audio/ex2/",from:"d",to:"d",rev:"d146fda65f73f02036296cca645d42e65850f702"},
+    {prefix:"atlas/audio/ex2/",from:"e",to:"f",rev:"e8f419651f7d60e3259358d8cf22e9cc82a11816"},
+    {prefix:"atlas/audio/ex2/",from:"g",to:"i",rev:"6fcd44f0d5e28595f18aa025ff3561cbd6f7b9e7"},
+    {prefix:"atlas/audio/ex2/",from:"j",to:"m",rev:"42eb8c0d65113babd6c5141697996ae69838b13a"},
+    {prefix:"atlas/audio/ex2/",from:"n",to:"o",rev:"e50b3098ea4a33817eaf9744459106450fa2ae8a"},
+    {prefix:"atlas/audio/ex2/",from:"p",to:"q",rev:"db79d72ce0bbace1c70065811ca9ac39a030257f"},
+    {prefix:"atlas/audio/ex2/",from:"r",to:"r",rev:"b515d51c4f4f68f6f85657c550a818d9d0a76a67"},
+    {prefix:"atlas/audio/ex2/",from:"s",until:"sometimes.mp3",rev:"adac166bbd1a4bb5dfa1fb7a734342f64874639d"},
+    {prefix:"atlas/audio/ex2/",from:"sometimes.mp3",to:"sz",rev:"70744232325dd960319b5cfe8ea8a1ecc878c5c2"},
+    {prefix:"atlas/audio/ex2/",from:"t",to:"v",rev:"9c9e4d52d2856cd1cce267daa82912f2dace48b7"},
+    {prefix:"atlas/audio/ex2/",from:"w",to:"z",rev:"418de89db72258d263ba98ec834ff79e668e83f6"},
     {prefix:"atlas/img/",from:"a",to:"c",rev:"dbf2dc5d22514f936d4bb92db235d47d6d3b9b14"},
     {prefix:"atlas/img/",from:"d",to:"h",rev:"ec6812d00b2e12037fe1eee36be0837edfbcfc68"},
     {prefix:"atlas/img/",from:"i",to:"o",rev:"e761d70cd6a28864e1323ed5c34f109822e1706d"},
@@ -79,11 +91,20 @@ window.__waRevFor=function(path){
   var p=String(path).replace(/^\//,"");
   var name=(p.split("/").pop()||"").toLowerCase();
   var ch=name.charAt(0);
-  if(ch<"a"||ch>"z") ch="a";
+  if(ch<"a"||ch>"z"){ ch="a"; name="a"+name.slice(1); }
   var packs=window.__WA_PACKS||[];
   for(var i=0;i<packs.length;i++){
     var k=packs[i];
-    if(p.indexOf(k.prefix)===0 && ch>=k.from && ch<=k.to) return k.rev;
+    if(p.indexOf(k.prefix)!==0) continue;
+    var from=k.from||"a", to=k.to, until=k.until;
+    var key=(from.length<=1 && (!to||to.length<=1) && !until) ? ch : name;
+    if(until){
+      if(key>=from && key<until) return k.rev;
+    }else{
+      var toEnd=to||"z";
+      if(toEnd.length>1) toEnd=toEnd+"\uffff";
+      if(key>=from && key<=toEnd) return k.rev;
+    }
   }
   if(/^atlas\/art\//.test(p)) return window.__WA_REV_ART;
   return window.__WA_REV_CDN;
@@ -380,7 +401,7 @@ document.addEventListener("error", function(e){
 <div id="root"></div>
 <script type="module">
 const cssPath="assets/index-BHuBgUL1.css";
-const jsPath="assets/index-75e05697.js";
+const jsPath="assets/index-e47880e8.js";
 const origin=window.__WA_ORIGIN || new URL("./", location.href).href.replace(/\/$/,"");
 function probe(url, ms){
   const ctrl=new AbortController();
